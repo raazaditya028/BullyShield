@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Incidents - BullyShield{% endblock %}
+{% block content %}
+<div class="page-header px-4 pt-4 pb-3 d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="page-title">Incidents</h1>
+        <p class="page-subtitle">Manage and review all reported incidents</p>
+    </div>
+    <a href="{{ url_for('report_incident') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i> Report Incident
+    </a>
+</div>
+
+<div class="px-4 pb-4">
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Search incidents..." value="{{ search }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+                        <option value="under_review" {% if status_filter == 'under_review' %}selected{% endif %}>Under Review</option>
+                        <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+                        <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="severity" class="form-select">
+                        <option value="">All Severities</option>
+                        <option value="low" {% if severity_filter == 'low' %}selected{% endif %}>Low</option>
+                        <option value="medium" {% if severity_filter == 'medium' %}selected{% endif %}>Medium</option>
+                        <option value="high" {% if severity_filter == 'high' %}selected{% endif %}>High</option>
+                        <option value="critical" {% if severity_filter == 'critical' %}selected{% endif %}>Critical</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-primary w-100" type="submit">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4">Incident</th>
+                            <th>Type</th>
+                            <th>Severity</th>
+                            <th>Status</th>
+                            <th>Reported</th>
+                            <th class="px-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for incident in incidents %}
+                        <tr>
+                            <td class="px-4">
+                                <div class="fw-semibold">{{ incident.title }}</div>
+                                <small class="text-muted">{{ incident.description[:70] }}{% if incident.description|length > 70 %}...{% endif %}</small>
+                                {% if incident.is_anonymous %}<span class="badge bg-secondary ms-1">Anonymous</span>{% endif %}
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ incident.incident_type | replace('_', ' ') | title }}</span></td>
+                            <td>
+                                {% if incident.severity == 'critical' %}<span class="badge sev-critical">Critical</span>
+                                {% elif incident.severity == 'high' %}<span class="badge sev-high">High</span>
+                                {% elif incident.severity == 'medium' %}<span class="badge sev-medium">Medium</span>
+                                {% else %}<span class="badge sev-low">Low</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if incident.status == 'open' %}<span class="badge status-open">Open</span>
+                                {% elif incident.status == 'under_review' %}<span class="badge status-review">Under Review</span>
+                                {% elif incident.status == 'resolved' %}<span class="badge status-resolved">Resolved</span>
+                                {% else %}<span class="badge status-closed">Closed</span>{% endif %}
+                            </td>
+                            <td><small class="text-muted">{{ incident.created_at.strftime('%d %b %Y') }}</small></td>
+                            <td class="px-4">
+                                <a href="{{ url_for('incident_detail', incident_id=incident.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center py-5 text-muted">No incidents found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if pagination.pages > 1 %}
+        <div class="card-footer bg-white border-top">
+            <nav>
+                <ul class="pagination mb-0 justify-content-center">
+                    {% if pagination.has_prev %}
+                    <li class="page-item"><a class="page-link" href="?page={{ pagination.prev_num }}&status={{ status_filter }}&severity={{ severity_filter }}&search={{ search }}">Previous</a></li>
+                    {% endif %}
+                    {% for p in pagination.iter_pages() %}
+                        {% if p %}
+                        <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                            <a class="page-link" href="?page={{ p }}&status={{ status_filter }}&severity={{ severity_filter }}&search={{ search }}">{{ p }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if pagination.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ pagination.next_num }}&status={{ status_filter }}&severity={{ severity_filter }}&search={{ search }}">Next</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

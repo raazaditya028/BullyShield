@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Users - BullyShield{% endblock %}
+{% block content %}
+<div class="page-header px-4 pt-4 pb-3">
+    <h1 class="page-title">Users</h1>
+    <p class="page-subtitle">Manage platform users and their roles</p>
+</div>
+
+<div class="px-4 pb-4">
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name or email..." value="{{ search }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="role" class="form-select">
+                        <option value="">All Roles</option>
+                        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+                        <option value="counselor" {% if role_filter == 'counselor' %}selected{% endif %}>Counselor</option>
+                        <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>Teacher</option>
+                        <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Student</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4">User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th class="px-4">Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td class="px-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="user-avatar">{{ user.full_name[0] }}</div>
+                                    <div>
+                                        <div class="fw-semibold">{{ user.full_name }}</div>
+                                        <small class="text-muted">@{{ user.username }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><small>{{ user.email }}</small></td>
+                            <td>
+                                {% if user.role == 'admin' %}<span class="badge bg-dark">Admin</span>
+                                {% elif user.role == 'counselor' %}<span class="badge bg-primary">Counselor</span>
+                                {% elif user.role == 'teacher' %}<span class="badge bg-info text-dark">Teacher</span>
+                                {% else %}<span class="badge bg-secondary">Student</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_active %}<span class="badge bg-success">Active</span>
+                                {% else %}<span class="badge bg-danger">Inactive</span>{% endif %}
+                            </td>
+                            <td class="px-4"><small class="text-muted">{{ user.created_at.strftime('%d %b %Y') }}</small></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center py-5 text-muted">No users found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

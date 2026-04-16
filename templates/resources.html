@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Resources - BullyShield{% endblock %}
+{% block content %}
+<div class="page-header px-4 pt-4 pb-3">
+    <h1 class="page-title">Support Resources</h1>
+    <p class="page-subtitle">Emergency contacts and mental health support</p>
+</div>
+
+<div class="px-4 pb-4">
+    <!-- Emergency Contacts -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-3 text-danger"><i class="bi bi-telephone-fill me-2"></i>Emergency Helplines</h4>
+        <div class="row g-3">
+            {% for resource in emergency_resources %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100 border-danger border-2">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0 fw-bold">{{ resource.title }}</h5>
+                            <span class="badge bg-danger">Emergency</span>
+                        </div>
+                        <p class="card-text text-muted small mb-3">{{ resource.description }}</p>
+                        {% if resource.contact %}
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-telephone-fill text-danger"></i>
+                            <strong class="fs-5">{{ resource.contact }}</strong>
+                        </div>
+                        {% endif %}
+                        {% if resource.url %}
+                        <a href="{{ resource.url }}" target="_blank" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Visit Website
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Support Resources -->
+    <div>
+        <h4 class="fw-bold mb-3"><i class="bi bi-heart-fill me-2 text-primary"></i>Support & Guidance</h4>
+        <div class="row g-3">
+            {% for resource in support_resources %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0 fw-semibold">{{ resource.title }}</h5>
+                            <span class="badge bg-light text-dark border">{{ resource.category | replace('_', ' ') | title }}</span>
+                        </div>
+                        <p class="card-text text-muted small mb-3">{{ resource.description }}</p>
+                        {% if resource.contact %}
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-telephone text-primary"></i>
+                            <span>{{ resource.contact }}</span>
+                        </div>
+                        {% endif %}
+                        {% if resource.url %}
+                        <a href="{{ resource.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Visit Website
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
